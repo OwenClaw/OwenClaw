@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="42" viewBox="0 0 860 42" role="img" aria-label="Language breakdown">
+  <title>Languages by code volume</title>
+  <defs><clipPath id="bar"><rect x="0" y="0" width="860" height="8" rx="4"/></clipPath></defs>
+  <g clip-path="url(#bar)">
+    <rect x="0.00" y="0" width="558.51" height="8" fill="#3178c6"/>
+    <rect x="558.51" y="0" width="269.92" height="8" fill="#fcb32c"/>
+    <rect x="828.43" y="0" width="20.95" height="8" fill="#563d7c"/>
+    <rect x="849.38" y="0" width="10.62" height="8" fill="#8b949e"/>
+  </g>
+  <circle cx="6.0" cy="27" r="3" fill="#3178c6"/>
+  <text x="15.0" y="31" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="10" letter-spacing="1.1" fill="#59636e">TypeScript 66%</text>
+  <circle cx="135.8" cy="27" r="3" fill="#fcb32c"/>
+  <text x="144.8" y="31" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="10" letter-spacing="1.1" fill="#59636e">MDX 31%</text>
+  <circle cx="215.2" cy="27" r="3" fill="#563d7c"/>
+  <text x="224.2" y="31" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="10" letter-spacing="1.1" fill="#59636e">CSS 2%</text>
+  <circle cx="287.4" cy="27" r="3" fill="#8b949e"/>
+  <text x="296.4" y="31" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="10" letter-spacing="1.1" fill="#59636e">Other 1%</text>
+</svg>

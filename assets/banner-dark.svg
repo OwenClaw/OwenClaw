@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="150" viewBox="0 0 860 150" role="img" aria-label="OwenO">
+  <title>OwenO — AI Engineer, Agent Tooling</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity=".14"/>
+      <stop offset="55%" stop-color="#22d3ee" stop-opacity=".02"/>
+      <stop offset="100%" stop-color="#7ee8fa" stop-opacity=".09"/>
+    </linearGradient>
+    <linearGradient id="rainbow" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="206" y2="0">
+      <stop offset="0%"   stop-color="#a78bfa"/>
+      <stop offset="20%"  stop-color="#60a5fa"/>
+      <stop offset="40%"  stop-color="#22d3ee"/>
+      <stop offset="60%"  stop-color="#34d399"/>
+      <stop offset="80%"  stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#fb7185"/>
+    </linearGradient>
+    <linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%"   stop-color="#a78bfa"/>
+      <stop offset="35%"  stop-color="#22d3ee"/>
+      <stop offset="70%"  stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#fb7185" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="3.4"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="860" height="150" rx="10" fill="url(#bg)"/>
+
+  <g stroke="#30363d" stroke-width=".6" opacity=".75">
+    <line x1="330" y1="34" x2="860" y2="34"/>
+    <line x1="330" y1="70" x2="860" y2="70"/>
+    <line x1="330" y1="106" x2="860" y2="106"/>
+    <line x1="420" y1="0" x2="420" y2="150"/>
+    <line x1="540" y1="0" x2="540" y2="150"/>
+    <line x1="660" y1="0" x2="660" y2="150"/>
+    <line x1="780" y1="0" x2="780" y2="150"/>
+  </g>
+
+  <rect x="0" y="0" width="860" height="150" rx="10" fill="none" stroke="#30363d"/>
+  <rect x="40" y="42" width="52" height="3" rx="1.5" fill="url(#rule)"/>
+
+  <g font-family="'Helvetica Neue',Helvetica,Arial,'PingFang SC',sans-serif"
+     font-size="46" font-weight="700" letter-spacing="1.2">
+    <text x="40" y="99" fill="none" stroke="url(#rainbow)" stroke-width="9"
+          stroke-linejoin="round" opacity=".17" filter="url(#glow)">OwenO</text>
+    <text x="40" y="99" fill="none" stroke="url(#rainbow)" stroke-width="1.9"
+          stroke-linejoin="round">OwenO</text>
+  </g>
+
+  <text x="42" y="122" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+        font-size="10.5" letter-spacing="2.4" fill="#8b949e">AI ENGINEER · AGENT TOOLING · SHANGHAI</text>
+
+  <text x="800" y="93" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+        font-size="9.5" letter-spacing="1.6" fill="#6e7681">BUILDING MAGPIE</text>
+  <circle cx="812" cy="89.5" r="3" fill="#22d3ee"/>
+</svg>
