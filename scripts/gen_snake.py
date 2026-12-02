@@ -3,15 +3,20 @@
 Generate the animated "rainbow snake" SVG used in the profile README.
 
 The board is the real contribution calendar: 53 weeks x 7 days, coloured with
-GitHub's own level palette. The snake mows the lawn row by row and every square
-it crosses disappears at the exact moment the head reaches it, so it reads as
-the snake actually eating your contributions.
+GitHub's own level palette. The snake follows a random Hamiltonian path (it
+visits every cell exactly once, but the route wanders instead of mowing rows)
+and every square disappears at the exact moment the head reaches it, so it
+reads as the snake actually eating your contributions.
 
 There is no JavaScript in a GitHub README, so this is pure SVG:
-  - <animateMotion> moves the head along a serpentine path, and each body
-    segment repeats the same motion with a negative begin so it trails behind.
+  - <animateMotion> moves the head along the path, and each body segment
+    repeats the same motion with a negative begin so it trails behind.
   - Each coloured cell gets an <animate> on opacity whose keyTimes encode when
     the head arrives, then it stays gone until the loop restarts.
+
+The route is seeded from the contribution data itself, so:
+  - same data  -> same route  -> the daily job produces no diff, no empty commit
+  - new data   -> new route   -> the layout refreshes on its own
 
 Outputs: assets/snake-{dark,light}.svg
 """
@@ -19,8 +24,10 @@ Outputs: assets/snake-{dark,light}.svg
 from __future__ import annotations
 
 import datetime
+import hashlib
 import json
 import os
+import random
 import sys
 import urllib.request
 
@@ -42,6 +49,7 @@ ROWS = 7
 
 DUR = 28.0  # seconds for one full sweep
 SEGMENTS = 12
+BACKBITE_PASSES = 40  # randomisation effort; too low leaves long straight runs
 
 MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
 
@@ -128,28 +136,79 @@ def fetch_calendar() -> tuple[dict, int, int]:
 
 
 # --------------------------------------------------------------------------- #
-# geometry
+# route: random Hamiltonian path over the grid
 # --------------------------------------------------------------------------- #
-def build_path(cols: int) -> tuple[str, float]:
-    """Serpentine path through every cell centre; returns (d, total length)."""
-    x_left = PAD_X + CELL / 2
-    x_right = PAD_X + (cols - 1) * PITCH + CELL / 2
-    parts = [f"M{x_left:.2f} {Y0 + CELL / 2:.2f}"]
-    for row in range(ROWS):
-        y = Y0 + row * PITCH + CELL / 2
-        if row:
-            parts.append(f"V{y:.2f}")
-        target = x_right if row % 2 == 0 else x_left
-        parts.append(f"H{target:.2f}")
-    total = (ROWS - 1) * cols * PITCH + (cols - 1) * PITCH
-    return " ".join(parts), total
+def seed_from(grid: dict) -> int:
+    """Stable seed: same contributions -> same route."""
+    # Only the *positions* of contributed days matter: a day going from 2 to 5
+    # commits should not reshuffle the route, but a new green square should.
+    payload = ",".join(
+        f"{c}:{r}" for (c, r) in sorted(grid) if grid[(c, r)][0] > 0
+    )
+    return int(hashlib.sha1(payload.encode()).hexdigest()[:12], 16)
 
 
-def cell_time(col: int, row: int, cols: int, total: float) -> float:
-    """Moment (0..1) at which the head crosses this cell."""
-    row_start = row * cols * PITCH
-    offset = col * PITCH if row % 2 == 0 else (cols - 1 - col) * PITCH
-    return (row_start + offset) / total
+def build_route(cols: int, rows: int, seed: int) -> list[tuple[int, int]]:
+    """
+    Random Hamiltonian path over the grid.
+
+    Start from a serpentine sweep (which is guaranteed Hamiltonian) and apply
+    random "backbite" moves: grab one endpoint, step to a random neighbour that
+    is already on the path, and reverse the tail behind it. That keeps the path
+    Hamiltonian while scrambling it into a wander, which is exactly the look we
+    want and far cheaper than a randomised DFS.
+    """
+    rng = random.Random(seed)
+
+    path: list[tuple[int, int]] = []
+    for r in range(rows):
+        cols_range = range(cols) if r % 2 == 0 else range(cols - 1, -1, -1)
+        path.extend((c, r) for c in cols_range)
+
+    index = {cell: i for i, cell in enumerate(path)}
+    n = len(path)
+    steps = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+    for _ in range(n * BACKBITE_PASSES):
+        if rng.random() < 0.5:
+            path.reverse()
+            index = {cell: i for i, cell in enumerate(path)}
+
+        tail = path[-1]
+        prev = path[-2]
+        options = [
+            (tail[0] + dx, tail[1] + dy)
+            for dx, dy in steps
+            if 0 <= tail[0] + dx < cols
+            and 0 <= tail[1] + dy < rows
+            and (tail[0] + dx, tail[1] + dy) != prev
+        ]
+        if not options:
+            continue
+
+        target = rng.choice(options)
+        k = index[target]
+        path[k + 1 :] = path[k + 1 :][::-1]
+        index = {cell: i for i, cell in enumerate(path)}
+
+    return path
+
+
+def centre(cell: tuple[int, int]) -> tuple[float, float]:
+    c, r = cell
+    return PAD_X + c * PITCH + CELL / 2, Y0 + r * PITCH + CELL / 2
+
+
+def path_to_d(route: list[tuple[int, int]]) -> tuple[str, float]:
+    """Axis-aligned polyline through every cell centre."""
+    x, y = centre(route[0])
+    parts = [f"M{x:.2f} {y:.2f}"]
+    prev = route[0]
+    for cell in route[1:]:
+        x, y = centre(cell)
+        parts.append(f"H{x:.2f}" if cell[1] == prev[1] else f"V{y:.2f}")
+        prev = cell
+    return " ".join(parts), (len(route) - 1) * PITCH
 
 
 def hue(i: int) -> float:
@@ -159,11 +218,12 @@ def hue(i: int) -> float:
 # --------------------------------------------------------------------------- #
 # render
 # --------------------------------------------------------------------------- #
-def render(theme: str, grid: dict, cols: int) -> str:
+def render(theme: str, grid: dict, cols: int, route: list, path_d: str, total: float) -> str:
     t = THEMES[theme]
-    path_d, total = build_path(cols)
     grid_h = ROWS * PITCH - GAP
     height = round(Y0 + grid_h + 28)
+    order = {cell: i for i, cell in enumerate(route)}
+    span = max(len(route) - 1, 1)
 
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}"'
@@ -204,7 +264,7 @@ def render(theme: str, grid: dict, cols: int) -> str:
         for col in range(cols):
             x = PAD_X + col * PITCH
             y = Y0 + row * PITCH
-            level = grid.get((col, row), (0, 0))[0]
+            level = grid.get((col, row), (0, 0, ""))[0]
             rect = (
                 f'  <rect x="{x:.1f}" y="{y:.1f}" width="{CELL}" height="{CELL}" rx="2.5"'
                 f' fill="{t["cells"][level]}"'
@@ -213,9 +273,9 @@ def render(theme: str, grid: dict, cols: int) -> str:
                 out.append(rect + "/>")
                 continue
             # Eat exactly when the head arrives, stay gone until the loop wraps.
-            hit = cell_time(col, row, cols, total)
-            t0 = max(hit, 0.0006)
-            t1 = min(t0 + 0.004, 0.9995)
+            hit = order.get((col, row), span) / span
+            t0 = min(max(hit, 0.0006), 0.997)
+            t1 = min(t0 + 0.003, 0.9999)
             out.append(
                 rect
                 + f'><animate attributeName="opacity" values="1;1;0;0"'
@@ -264,16 +324,30 @@ def main() -> int:
         print("warning: no GITHUB_TOKEN, unauthenticated requests are rate limited", file=sys.stderr)
 
     grid, cols, total_contrib = fetch_calendar()
-    os.makedirs(ASSETS, exist_ok=True)
+    seed = seed_from(grid)
+    route = build_route(cols, ROWS, seed)
+    path_d, total = path_to_d(route)
 
+    # Sanity: the route must cover the whole rectangle exactly once. The
+    # calendar itself can be a few days short (partial first/last week), those
+    # cells simply render as empty and never animate.
+    assert len(set(route)) == len(route) == cols * ROWS, "route is not Hamiltonian"
+    for a, b in zip(route, route[1:]):
+        assert abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1, f"route jumps {a} -> {b}"
+
+    os.makedirs(ASSETS, exist_ok=True)
     for theme in ("dark", "light"):
         path = os.path.join(ASSETS, f"snake-{theme}.svg")
         with open(path, "w", encoding="utf-8") as fh:
-            fh.write(render(theme, grid, cols))
+            fh.write(render(theme, grid, cols, route, path_d, total))
         print("wrote", os.path.relpath(path, ROOT))
 
     filled = sum(1 for cell in grid.values() if cell[0] > 0)
-    print(f"weeks={cols} cells={len(grid)} coloured={filled} total_contributions={total_contrib}")
+    print(
+        f"weeks={cols} cells={len(grid)} coloured={filled} "
+        f"total_contributions={total_contrib} seed={seed & 0xFFFFFF:06x} "
+        f"route={len(route)} steps"
+    )
     return 0
 
 
