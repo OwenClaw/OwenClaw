@@ -224,6 +224,7 @@ def render(theme: str, grid: dict, cols: int, route: list, path_d: str, total: f
     height = round(Y0 + grid_h + 28)
     order = {cell: i for i, cell in enumerate(route)}
     span = max(len(route) - 1, 1)
+    seg_delay = PITCH / (total / DUR)
 
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}"'
@@ -236,6 +237,18 @@ def render(theme: str, grid: dict, cols: int, route: list, path_d: str, total: f
         '      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>',
         "    </filter>",
         "  </defs>",
+        # Growth is driven by CSS rather than SMIL: on GitHub's page the SMIL
+        # <animate> on opacity did not stay in step with <animateMotion>, leaving
+        # the body visibly detached at the start of every loop. CSS animations
+        # are a separate engine and start with the image, so they stay in sync.
+        "  <style>",
+        "    @keyframes grow { 0% { opacity: 0 } 0.3% { opacity: 1 } 100% { opacity: 1 } }",
+        "    .sg { animation: grow " + str(DUR) + "s linear infinite backwards; }",
+    ]
+    for i in range(1, SEGMENTS):
+        out.append(f"    .sg{i} {{ animation-delay: {i * seg_delay:.3f}s }}")
+    out += [
+        "  </style>",
         f'  <rect x="0" y="0" width="{W}" height="{height}" rx="10" fill="{t["panel"]}"/>',
         f'  <rect x="0.5" y="0.5" width="{W - 1}" height="{height - 1}" rx="10"'
         f' fill="none" stroke="{t["edge"]}"/>',
@@ -296,7 +309,6 @@ def render(theme: str, grid: dict, cols: int, route: list, path_d: str, total: f
     )
 
     # ---- snake ------------------------------------------------------------
-    seg_delay = PITCH / (total / DUR)
     out.append("  <g>")
     for i in range(SEGMENTS - 1, -1, -1):
         size = CELL + 1.4 if i == 0 else round(CELL - (i / SEGMENTS) * 2.6, 2)
@@ -313,19 +325,15 @@ def render(theme: str, grid: dict, cols: int, route: list, path_d: str, total: f
         # it until the head has actually reached that point: the snake then grows
         # out of its head instead of appearing split.
         if i == 0:
-            grow = ""
+            cls, style = "", ""
         else:
-            t_on = i * seg_delay / DUR
-            grow = (
-                f'<animate attributeName="opacity" values="0;0;{opacity};{opacity}"'
-                f' keyTimes="0;{t_on:.5f};{min(t_on + 0.002, 0.999):.5f};1"'
-                f' dur="{DUR}s" repeatCount="indefinite"/>'
-            )
+            cls = f' class="sg sg{i}"'
+            style = f' style="opacity:{opacity}"'
         out.append(
             f'  <rect x="{-half:.2f}" y="{-half:.2f}" width="{size}" height="{size}"'
-            f' rx="{rx}" fill="{fill}" opacity="{opacity}"{glow}>'
+            f' rx="{rx}" fill="{fill}"{cls}{style}{glow}>'
             f'<animateMotion dur="{DUR}s" repeatCount="indefinite"'
-            f' begin="-{delay:.3f}s" path="{path_d}"/>{grow}</rect>'
+            f' begin="-{delay:.3f}s" path="{path_d}"/></rect>'
         )
     out.append("  </g>")
     out.append("</svg>")
