@@ -51,7 +51,4 @@
   <text x="42" y="122" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
         font-size="10.5" letter-spacing="2.4" fill="#59636e">AGENT ARCHITECT · AI CODING · SHANGHAI</text>
 
-  <text x="800" y="93" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
-        font-size="9.5" letter-spacing="1.6" fill="#818b98">BUILDING MAGPIE</text>
-  <circle cx="812" cy="89.5" r="3" fill="#0891b2"/>
 </svg>
