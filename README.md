@@ -15,7 +15,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/snake-dark.svg">
-  <img src="assets/snake-light.svg" alt="an animated rainbow snake playing itself" width="860">
+  <img src="assets/snake-light.svg" alt="an animated rainbow snake eating the contribution graph" width="860">
 </picture>
 
 <sub>open an issue on any repo · [github.com/OwenClaw](https://github.com/OwenClaw)</sub>

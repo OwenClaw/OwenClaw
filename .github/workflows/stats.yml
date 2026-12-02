@@ -1,6 +1,8 @@
 name: Refresh profile stats
 
-# Regenerates assets/metrics-*.svg and assets/langs-*.svg from the GitHub API.
+# Regenerates every data-driven SVG in assets/ from the GitHub API:
+#   metrics-*.svg / langs-*.svg  (profile numbers)
+#   snake-*.svg                  (contribution calendar board)
 # Everything is committed back to the repo, so the README never depends on a
 # third-party badge service (those rot: 503 / 402 / blocked in CN).
 
@@ -12,6 +14,7 @@ on:
     branches: [main]
     paths:
       - "scripts/gen_stats.py"
+      - "scripts/gen_snake.py"
       - ".github/workflows/stats.yml"
 
 permissions:
@@ -35,7 +38,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_LOGIN: OwenClaw
-        run: python3 scripts/gen_stats.py
+        run: |
+          python3 scripts/gen_stats.py
+          python3 scripts/gen_snake.py
 
       - name: Commit when changed
         run: |
