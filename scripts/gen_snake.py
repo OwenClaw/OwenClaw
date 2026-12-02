@@ -308,11 +308,24 @@ def render(theme: str, grid: dict, cols: int, route: list, path_d: str, total: f
         fill = f'hsl({hue(i):.1f} {t["sat"]} {t["lit"]})'
         opacity = round(max(0.78, 1 - i * 0.015), 3)
         glow = ' filter="url(#head-glow)"' if i == 0 else ""
+        # A Hamiltonian path's two ends are nowhere near each other, so a segment
+        # wrapped to "before the start" would float detached from the head. Hide
+        # it until the head has actually reached that point: the snake then grows
+        # out of its head instead of appearing split.
+        if i == 0:
+            grow = ""
+        else:
+            t_on = i * seg_delay / DUR
+            grow = (
+                f'<animate attributeName="opacity" values="0;0;{opacity};{opacity}"'
+                f' keyTimes="0;{t_on:.5f};{min(t_on + 0.002, 0.999):.5f};1"'
+                f' dur="{DUR}s" repeatCount="indefinite"/>'
+            )
         out.append(
             f'  <rect x="{-half:.2f}" y="{-half:.2f}" width="{size}" height="{size}"'
             f' rx="{rx}" fill="{fill}" opacity="{opacity}"{glow}>'
             f'<animateMotion dur="{DUR}s" repeatCount="indefinite"'
-            f' begin="-{delay:.3f}s" path="{path_d}"/></rect>'
+            f' begin="-{delay:.3f}s" path="{path_d}"/>{grow}</rect>'
         )
     out.append("  </g>")
     out.append("</svg>")
