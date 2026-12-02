@@ -6,7 +6,9 @@ The board is the real contribution calendar: 53 weeks x 7 days, coloured with
 GitHub's own level palette. The snake follows a random Hamiltonian path (it
 visits every cell exactly once, but the route wanders instead of mowing rows)
 and every square disappears at the exact moment the head reaches it, so it
-reads as the snake actually eating your contributions.
+reads as the snake actually eating your contributions. The route is generated
+under a turn budget, so it travels in long straight runs rather than wiggling
+at every cell.
 
 There is no JavaScript in a GitHub README, so this is pure SVG:
   - <animateMotion> moves the head along the path, and each body segment
@@ -59,6 +61,13 @@ ROWS = 7
 CELLS_PER_SEC = 5.0
 SEGMENTS = 12
 BACKBITE_PASSES = 40  # randomisation effort; too low leaves long straight runs
+
+# How twisty the route is allowed to be, as direction changes per 100 cells.
+# A fully random Hamiltonian path turns roughly every second cell (185 turns
+# over 370 steps), which reads as a jittery scribble rather than a snake
+# travelling. 16 keeps long straight sweeps with the occasional tight corner:
+# still visibly a maze, no longer row-by-row.
+TURNS_PER_100_CELLS = 20.0
 
 MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
 
@@ -157,15 +166,30 @@ def seed_from(grid: dict) -> int:
     return int(hashlib.sha1(payload.encode()).hexdigest()[:12], 16)
 
 
+def count_turns(path: list[tuple[int, int]]) -> int:
+    n = 0
+    for i in range(1, len(path) - 1):
+        a, b, c = path[i - 1], path[i], path[i + 1]
+        if (b[0] - a[0], b[1] - a[1]) != (c[0] - b[0], c[1] - b[1]):
+            n += 1
+    return n
+
+
 def build_route(cols: int, rows: int, seed: int) -> list[tuple[int, int]]:
     """
-    Random Hamiltonian path over the grid.
+    Random Hamiltonian path over the grid, with a bounded number of turns.
 
-    Start from a serpentine sweep (which is guaranteed Hamiltonian) and apply
-    random "backbite" moves: grab one endpoint, step to a random neighbour that
-    is already on the path, and reverse the tail behind it. That keeps the path
-    Hamiltonian while scrambling it into a wander, which is exactly the look we
-    want and far cheaper than a randomised DFS.
+    Start from a serpentine sweep (which is guaranteed Hamiltonian and has only
+    rows-1 turns) and apply random "backbite" moves: grab one endpoint, step to
+    a random neighbour that is already on the path, and reverse the tail behind
+    it. That keeps the path Hamiltonian while scrambling it away from row order.
+
+    A move is only taken while the total turn count stays inside the budget.
+    Unbounded backbite turns at nearly every cell, which looks like a scribble
+    instead of something crawling; the budget keeps long straight runs without
+    collapsing back to a plain row sweep. Reversing the tail does not change the
+    number of turns inside it, so the delta only involves the four junctions at
+    the cut and the two ends.
     """
     rng = random.Random(seed)
 
@@ -174,17 +198,27 @@ def build_route(cols: int, rows: int, seed: int) -> list[tuple[int, int]]:
         cols_range = range(cols) if r % 2 == 0 else range(cols - 1, -1, -1)
         path.extend((c, r) for c in cols_range)
 
-    index = {cell: i for i, cell in enumerate(path)}
-    n = len(path)
+    n = len(path) - 1
+    budget = round(len(path) * TURNS_PER_100_CELLS / 100)
+    turns = count_turns(path)
     steps = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
-    for _ in range(n * BACKBITE_PASSES):
-        if rng.random() < 0.5:
-            path.reverse()
-            index = {cell: i for i, cell in enumerate(path)}
+    def at(i: int, k: int) -> tuple[int, int]:
+        """Random access into the path *after* a backbite at k."""
+        return path[i] if i <= k else path[n - i + k + 1]
 
-        tail = path[-1]
-        prev = path[-2]
+    def is_turn(get, i: int) -> int:
+        if i <= 0 or i >= n:
+            return 0  # endpoints have no incoming/outgoing pair
+        a, b, c = get(i - 1), get(i), get(i + 1)
+        return 0 if (b[0] - a[0], b[1] - a[1]) == (c[0] - b[0], c[1] - b[1]) else 1
+
+    for _ in range((n + 1) * BACKBITE_PASSES):
+        if rng.random() < 0.5:
+            path.reverse()  # flipping the whole path costs no turns
+
+        tail = path[n]
+        prev = path[n - 1]
         options = [
             (tail[0] + dx, tail[1] + dy)
             for dx, dy in steps
@@ -196,9 +230,14 @@ def build_route(cols: int, rows: int, seed: int) -> list[tuple[int, int]]:
             continue
 
         target = rng.choice(options)
-        k = index[target]
-        path[k + 1 :] = path[k + 1 :][::-1]
-        index = {cell: i for i, cell in enumerate(path)}
+        k = path.index(target)
+        affected = {k, k + 1, n - 1, n}
+        old = sum(is_turn(lambda j: path[j], i) for i in affected)
+        new = sum(is_turn(lambda j: at(j, k), i) for i in affected)
+
+        if turns - old + new <= budget:
+            path[k + 1 :] = path[k + 1 :][::-1]
+            turns += new - old
 
     return path
 
@@ -388,7 +427,8 @@ def main() -> int:
     print(
         f"weeks={cols} cells={len(grid)} coloured={filled} "
         f"total_contributions={total_contrib} seed={seed & 0xFFFFFF:06x} "
-        f"route={len(route)} steps speed={CELLS_PER_SEC:g} cells/s dur={dur}s"
+        f"route={len(route)} steps turns={count_turns(route)} "
+        f"speed={CELLS_PER_SEC:g} cells/s dur={dur}s"
     )
     return 0
 
