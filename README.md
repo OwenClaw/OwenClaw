@@ -13,34 +13,10 @@
   <img src="assets/langs-light.svg" alt="languages by code volume" width="860">
 </picture>
 
-## Selected work
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <b><a href="https://github.com/OwenClaw/magpie">magpie</a></b><br>
-      <sub>Pool every plan you pay for and use it in any agent. When one runs out, the next takes over.</sub><br><br>
-      <sub><code>agent infra</code></sub>
-    </td>
-    <td width="50%" valign="top">
-      <b><a href="https://github.com/OwenClaw/agent-from-scratch">agent-from-scratch</a></b><br>
-      <sub>A minimal agent loop built from zero, following the learn-claude-code series.</sub><br><br>
-      <sub><code>TypeScript</code> · educational</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <b><a href="https://github.com/OwenClaw/ArcodeX">ArcodeX</a></b><br>
-      <sub>An AI agent for HarmonyOS application development.</sub><br><br>
-      <sub><code>TypeScript</code> · HarmonyOS</sub>
-    </td>
-    <td width="50%" valign="top">
-      <b><a href="https://github.com/OwenClaw/claude-statusline-theme">claude-statusline-theme</a></b><br>
-      <sub>A feature-rich status line theme for Claude Code.</sub><br><br>
-      <sub><code>Shell</code> · developer experience</sub>
-    </td>
-  </tr>
-</table>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/snake-dark.svg">
+  <img src="assets/snake-light.svg" alt="an animated rainbow snake playing itself" width="860">
+</picture>
 
 <sub>open an issue on any repo · [github.com/OwenClaw](https://github.com/OwenClaw)</sub>
 

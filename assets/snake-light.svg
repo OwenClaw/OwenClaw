@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="200" viewBox="0 0 860 200" role="img" aria-label="An animated rainbow snake">
+  <title>rainbow snake — autoplay</title>
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1.1" fill="#d1d9e0" opacity=".9"/>
+    </pattern>
+    <filter id="head-glow" x="-120%" y="-120%" width="340%" height="340%">
+      <feGaussianBlur stdDeviation="3.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="860" height="200" rx="10" fill="#f6f8fa"/>
+  <rect x="0" y="0" width="860" height="200" rx="10" fill="url(#grid)"/>
+  <rect x="0.5" y="0.5" width="859" height="199" rx="10" fill="none" stroke="#d1d9e0"/>
+
+  <!-- HUD -->
+  <text x="40" y="32" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9" letter-spacing="2.4" fill="#818b98">SNAKE.EXE</text>
+  <text x="820" y="32" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9" letter-spacing="2.4" fill="#818b98">AUTOPLAY</text>
+  <circle cx="742" cy="28.5" r="3" fill="#0891b2">
+    <animate attributeName="opacity" values="1;1;.15;.15;1" keyTimes="0;.45;.5;.95;1" dur="2.00s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- food -->
+  <circle cx="280" cy="70" r="4" fill="#0891b2" opacity=".9"><animate attributeName="r" values="4;4;11;11" keyTimes="0;0.1341;0.1461;1" dur="10.0s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;.9;0;0" keyTimes="0;0.1341;0.1461;1" dur="10.0s" repeatCount="indefinite"/></circle>
+  <circle cx="650" cy="110" r="4" fill="#0891b2" opacity=".9"><animate attributeName="r" values="4;4;11;11" keyTimes="0;0.3841;0.3961;1" dur="10.0s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;.9;0;0" keyTimes="0;0.3841;0.3961;1" dur="10.0s" repeatCount="indefinite"/></circle>
+  <circle cx="300" cy="150" r="4" fill="#0891b2" opacity=".9"><animate attributeName="r" values="4;4;11;11" keyTimes="0;0.7805;0.7925;1" dur="10.0s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;.9;0;0" keyTimes="0;0.7805;0.7925;1" dur="10.0s" repeatCount="indefinite"/></circle>
+
+  <!-- snake: tail first so the head paints on top -->
+  <rect x="-6.4" y="-6.4" width="12.8" height="12.8" rx="4" fill="hsl(354.0 84% 50%)" opacity="0.79"><animateMotion dur="10.0s" repeatCount="indefinite" begin="-8.463s" path="M60 70 H500 V110 H800 V150 H60 Z"/></rect>
+  <rect x="-6.5" y="-6.5" width="13.1" height="13.1" rx="4" fill="hsl(18.0 84% 50%)" opacity="0.805"><animateMotion dur="10.0s" repeatCount="indefinite" begin="-8.573s" path="M60 70 H500 V110 H800 V150 H60 Z"/></rect>
+  <rect x="-6.7" y="-6.7" width="13.3" height="13.3" rx="4" fill="hsl(42.0 84% 50%)" opacity="0.82"><animateMotion dur="10.0s" repeatCount="indefinite" begin="-8.683s" path="M60 70 H500 V110 H800 V150 H60 Z"/></rect>
+  <rect x="-6.8" y="-6.8" width="13.5" height="13.5" rx="4" fill="hsl(66.0 84% 50%)" opacity="0.835"><animateMotion dur="10.0s" repeatCount="indefinite" begin="-8.793s" path="M60 70 H500 V110 H800 V150 H60 Z"/></rect>
+  <rect x="-6.8" y="-6.8" width="13.7" height="13.7" rx="4" fill="hsl(90.0 84% 50%)" opacity="0.85"><animateMotion dur="10.0s" repeatCount="indefinite" begin="-8.902s" path="M60 70 H500 V110 H800 V150 H60 Z"/></rect>
+  <rect x="-7.0" y="-7.0" width="14.0" height="14.0" rx="4" fill="hsl(114.0 84% 50%)" opacity="0.865"><animateMotion dur="10.0s" repeatCount="indefinite" begin="-9.012s" path="M60 70 H500 V110 H800 V150 H60 Z"/></rect>
+  <rect x="-7.1" y="-7.1" width="14.2" height="14.2" rx="4" fill="hsl(138.0 84% 50%)" opacity="0.88"><animateMotion dur="10.0s" repeatCount="indefinite" begin="-9.122s" path="M60 70 H500 V110 H800 V150 H60 Z"/></rect>
+  <rect x="-7.2" y="-7.2" width="14.4" height="14.4" rx="4" fill="hsl(162.0 84% 50%)" opacity="0.895"><animateMotion dur="10.0s" repeatCount="indefinite" begin="-9.232s" path="M60 70 H500 V110 H800 V150 H60 Z"/></rect>
+  <rect x="-7.3" y="-7.3" width="14.6" height="14.6" rx="4" fill="hsl(186.0 84% 50%)" opacity="0.91"><animateMotion dur="10.0s" repeatCount="indefinite" begin="-9.341s" path="M60 70 H500 V110 H800 V150 H60 Z"/></rect>
+  <rect x="-7.5" y="-7.5" width="14.9" height="14.9" rx="4" fill="hsl(210.0 84% 50%)" opacity="0.925"><animateMotion dur="10.0s" repeatCount="indefinite" begin="-9.451s" path="M60 70 H500 V110 H800 V150 H60 Z"/></rect>
+  <rect x="-7.5" y="-7.5" width="15.1" height="15.1" rx="4" fill="hsl(234.0 84% 50%)" opacity="0.94"><animateMotion dur="10.0s" repeatCount="indefinite" begin="-9.561s" path="M60 70 H500 V110 H800 V150 H60 Z"/></rect>
+  <rect x="-7.7" y="-7.7" width="15.3" height="15.3" rx="4" fill="hsl(258.0 84% 50%)" opacity="0.955"><animateMotion dur="10.0s" repeatCount="indefinite" begin="-9.671s" path="M60 70 H500 V110 H800 V150 H60 Z"/></rect>
+  <rect x="-7.8" y="-7.8" width="15.5" height="15.5" rx="4" fill="hsl(282.0 84% 50%)" opacity="0.97"><animateMotion dur="10.0s" repeatCount="indefinite" begin="-9.780s" path="M60 70 H500 V110 H800 V150 H60 Z"/></rect>
+  <rect x="-7.9" y="-7.9" width="15.8" height="15.8" rx="4" fill="hsl(306.0 84% 50%)" opacity="0.985"><animateMotion dur="10.0s" repeatCount="indefinite" begin="-9.890s" path="M60 70 H500 V110 H800 V150 H60 Z"/></rect>
+  <rect x="-9.0" y="-9.0" width="18" height="18" rx="5" fill="hsl(330.0 84% 50%)" opacity="1.0" filter="url(#head-glow)"><animateMotion dur="10.0s" repeatCount="indefinite" begin="-0.000s" path="M60 70 H500 V110 H800 V150 H60 Z"/></rect>
+</svg>
