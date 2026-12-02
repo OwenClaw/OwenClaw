@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <img src="assets/banner-light.svg" alt="OwenO — AI Engineer · Agent Tooling · Shanghai" width="860">
+  <img src="assets/banner-light.svg" alt="OwenO — Agent Architect · AI Coding · Shanghai" width="860">
 </picture>
 
 <picture>
