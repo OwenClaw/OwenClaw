@@ -14,6 +14,11 @@ There is no JavaScript in a GitHub README, so this is pure SVG:
   - Each coloured cell gets an <animate> on opacity whose keyTimes encode when
     the head arrives, then it stays gone until the loop restarts.
 
+Speed is a constant cells-per-second, not a constant lap time: the lap duration
+is derived from the route length. That keeps the head at a steady, even pace
+(the motion is explicitly `paced`, i.e. constant distance per second) and means
+a longer calendar does not quietly make the snake faster.
+
 The route is seeded from the contribution data itself, so:
   - same data  -> same route  -> the daily job produces no diff, no empty commit
   - new data   -> new route   -> the layout refreshes on its own
@@ -47,7 +52,11 @@ GAP = 3.0
 PITCH = CELL + GAP
 ROWS = 7
 
-DUR = 28.0  # seconds for one full sweep
+# Speed is expressed as cells per second rather than as a total duration: the
+# route length changes when the calendar changes (a new week adds 7 cells), and
+# a fixed duration would make the snake speed up silently. 5 cells/s is about
+# 78 px/s here — a readable crawl instead of a blur.
+CELLS_PER_SEC = 5.0
 SEGMENTS = 12
 BACKBITE_PASSES = 40  # randomisation effort; too low leaves long straight runs
 
@@ -199,7 +208,7 @@ def centre(cell: tuple[int, int]) -> tuple[float, float]:
     return PAD_X + c * PITCH + CELL / 2, Y0 + r * PITCH + CELL / 2
 
 
-def path_to_d(route: list[tuple[int, int]]) -> tuple[str, float]:
+def path_to_d(route: list[tuple[int, int]]) -> str:
     """Axis-aligned polyline through every cell centre."""
     x, y = centre(route[0])
     parts = [f"M{x:.2f} {y:.2f}"]
@@ -208,7 +217,7 @@ def path_to_d(route: list[tuple[int, int]]) -> tuple[str, float]:
         x, y = centre(cell)
         parts.append(f"H{x:.2f}" if cell[1] == prev[1] else f"V{y:.2f}")
         prev = cell
-    return " ".join(parts), (len(route) - 1) * PITCH
+    return " ".join(parts)
 
 
 def hue(i: int) -> float:
@@ -218,13 +227,16 @@ def hue(i: int) -> float:
 # --------------------------------------------------------------------------- #
 # render
 # --------------------------------------------------------------------------- #
-def render(theme: str, grid: dict, cols: int, route: list, path_d: str, total: float) -> str:
+def render(theme: str, grid: dict, cols: int, route: list, path_d: str, dur: float) -> str:
     t = THEMES[theme]
     grid_h = ROWS * PITCH - GAP
     height = round(Y0 + grid_h + 28)
     order = {cell: i for i, cell in enumerate(route)}
     span = max(len(route) - 1, 1)
-    seg_delay = PITCH / (total / DUR)
+    # One segment trails the head by exactly one cell. The path is paced, so a
+    # cell of arc length is worth dur/span seconds — constant, by construction.
+    seg_delay = dur / span
+    blink = 2.8  # independent of dur, so a slower snake does not blink in slow-mo
 
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}"'
@@ -242,8 +254,10 @@ def render(theme: str, grid: dict, cols: int, route: list, path_d: str, total: f
         # the body visibly detached at the start of every loop. CSS animations
         # are a separate engine and start with the image, so they stay in sync.
         "  <style>",
-        "    @keyframes grow { 0% { opacity: 0 } 0.3% { opacity: 1 } 100% { opacity: 1 } }",
-        "    .sg { animation: grow " + str(DUR) + "s linear infinite backwards; }",
+        # Fade-in is expressed in seconds and converted to a percentage so it
+        # stays a quick 0.22s pop regardless of how long one lap takes.
+        f"    @keyframes grow {{ 0% {{ opacity: 0 }} {100 * 0.22 / dur:.4f}% {{ opacity: 1 }} 100% {{ opacity: 1 }} }}",
+        f"    .sg {{ animation: grow {dur}s linear infinite backwards; }}",
     ]
     for i in range(1, SEGMENTS):
         out.append(f"    .sg{i} {{ animation-delay: {i * seg_delay:.3f}s }}")
@@ -292,7 +306,7 @@ def render(theme: str, grid: dict, cols: int, route: list, path_d: str, total: f
             out.append(
                 rect
                 + f'><animate attributeName="opacity" values="1;1;0;0"'
-                f' keyTimes="0;{t0:.5f};{t1:.5f};1" dur="{DUR}s"'
+                f' keyTimes="0;{t0:.5f};{t1:.5f};1" dur="{dur}s"'
                 f' repeatCount="indefinite"/></rect>'
             )
     out.append("  </g>")
@@ -305,7 +319,7 @@ def render(theme: str, grid: dict, cols: int, route: list, path_d: str, total: f
     out.append(
         f'  <circle cx="{W - PAD_X - 71}" cy="{height - 14}" r="2.6" fill="{t["accent"]}">'
         f'<animate attributeName="opacity" values="1;1;.15;.15;1"'
-        f' keyTimes="0;.45;.5;.95;1" dur="{DUR / 7:.2f}s" repeatCount="indefinite"/></circle>'
+        f' keyTimes="0;.45;.5;.95;1" dur="{blink}s" repeatCount="indefinite"/></circle>'
     )
 
     # ---- snake ------------------------------------------------------------
@@ -316,7 +330,7 @@ def render(theme: str, grid: dict, cols: int, route: list, path_d: str, total: f
         rx = 4 if i == 0 else 3
         # Negative begin = "already running"; subtracting a full cycle makes the
         # segment lag the head instead of racing ahead of it.
-        delay = 0.0 if i == 0 else DUR - i * seg_delay
+        delay = 0.0 if i == 0 else dur - i * seg_delay
         fill = f'hsl({hue(i):.1f} {t["sat"]} {t["lit"]})'
         opacity = round(max(0.78, 1 - i * 0.015), 3)
         glow = ' filter="url(#head-glow)"' if i == 0 else ""
@@ -332,7 +346,11 @@ def render(theme: str, grid: dict, cols: int, route: list, path_d: str, total: f
         out.append(
             f'  <rect x="{-half:.2f}" y="{-half:.2f}" width="{size}" height="{size}"'
             f' rx="{rx}" fill="{fill}"{cls}{style}{glow}>'
-            f'<animateMotion dur="{DUR}s" repeatCount="indefinite"'
+            # calcMode="paced" is the SVG default, but say it out loud: it is
+            # what makes the head travel at a constant distance per second
+            # instead of easing between keyframes, and the cell-eating keyTimes
+            # below assume exactly that.
+            f'<animateMotion dur="{dur}s" repeatCount="indefinite" calcMode="paced"'
             f' begin="-{delay:.3f}s" path="{path_d}"/></rect>'
         )
     out.append("  </g>")
@@ -347,7 +365,7 @@ def main() -> int:
     grid, cols, total_contrib = fetch_calendar()
     seed = seed_from(grid)
     route = build_route(cols, ROWS, seed)
-    path_d, total = path_to_d(route)
+    path_d = path_to_d(route)
 
     # Sanity: the route must cover the whole rectangle exactly once. The
     # calendar itself can be a few days short (partial first/last week), those
@@ -356,18 +374,21 @@ def main() -> int:
     for a, b in zip(route, route[1:]):
         assert abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1, f"route jumps {a} -> {b}"
 
+    steps = len(route) - 1
+    dur = round(steps / CELLS_PER_SEC, 1)
+
     os.makedirs(ASSETS, exist_ok=True)
     for theme in ("dark", "light"):
         path = os.path.join(ASSETS, f"snake-{theme}.svg")
         with open(path, "w", encoding="utf-8") as fh:
-            fh.write(render(theme, grid, cols, route, path_d, total))
+            fh.write(render(theme, grid, cols, route, path_d, dur))
         print("wrote", os.path.relpath(path, ROOT))
 
     filled = sum(1 for cell in grid.values() if cell[0] > 0)
     print(
         f"weeks={cols} cells={len(grid)} coloured={filled} "
         f"total_contributions={total_contrib} seed={seed & 0xFFFFFF:06x} "
-        f"route={len(route)} steps"
+        f"route={len(route)} steps speed={CELLS_PER_SEC:g} cells/s dur={dur}s"
     )
     return 0
 
