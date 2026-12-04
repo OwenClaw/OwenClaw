@@ -2,10 +2,10 @@
   <title>Languages by code volume</title>
   <defs><clipPath id="bar"><rect x="0" y="0" width="860" height="8" rx="4"/></clipPath></defs>
   <g clip-path="url(#bar)">
-    <rect x="0.00" y="0" width="558.41" height="8" fill="#3178c6"/>
-    <rect x="558.41" y="0" width="269.86" height="8" fill="#fcb32c"/>
-    <rect x="828.27" y="0" width="20.95" height="8" fill="#563d7c"/>
-    <rect x="849.22" y="0" width="10.78" height="8" fill="#8b949e"/>
+    <rect x="0.00" y="0" width="558.19" height="8" fill="#3178c6"/>
+    <rect x="558.19" y="0" width="269.76" height="8" fill="#fcb32c"/>
+    <rect x="827.95" y="0" width="20.94" height="8" fill="#563d7c"/>
+    <rect x="848.89" y="0" width="11.11" height="8" fill="#8b949e"/>
   </g>
   <circle cx="6.0" cy="27" r="3" fill="#3178c6"/>
   <text x="15.0" y="31" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="10" letter-spacing="1.1" fill="#59636e">TypeScript 66%</text>
